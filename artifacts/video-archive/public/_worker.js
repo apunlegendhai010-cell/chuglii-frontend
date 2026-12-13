@@ -3903,6 +3903,54 @@ async function handleApi(request, env, url, ctx) {
         ? targetUrl
         : `${targetUrl}${targetUrl.includes("?") ? "&" : "?"}_cf=2`;
 
+      const upstreamHeaders = {
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
+        "Referer": referer,
+        ...(rangeHeader ? { "Range": rangeHeader } : {}),
+        "Accept": isMediaStream
+          ? "*/*"
+          : "image/avif,image/webp,image/apng,image/svg+xml,image/*,*/*;q=0.8",
+      };
+
+      // ── Pixhost native thumbnail fast path ────────────────────────────
+      // Pixhost auto-generates a ~420px JPEG thumbnail for every hosted
+      // image at t<N>.pixhost.to/thumbs/<folder>/<file>. Measured across the
+      // catalog: 12-16 KB vs 38-76 KB for the 1280x720 original (~4-5x fewer
+      // bytes), which matters because Image Transformations is quota-dead on
+      // the free plan (see MEDIA_RESIZE_QUOTA_DEAD) and wasm resize exceeds
+      // the 10 ms Workers CPU budget. Only thumbnail-intent requests
+      // (w=/fmt= present) for pixhost files whose name contains "-thumb."
+      // are swapped — sprite sheets (-mp4-sprite.jpg) must keep their full
+      // resolution or the frame grid garbles. Any unexpected answer (404, a
+      // non-JPEG such as pixhost's missing-image placeholder PNG, HTML error
+      // page) falls through to the original URL below.
+      let pixhostThumbRes = null;
+      if (
+        wantResize &&
+        !isMediaStream &&
+        /^img[0-9]+\.pixhost\.to$/i.test(targetObj.hostname) &&
+        /-thumb\.[^.]+$/i.test(targetObj.pathname)
+      ) {
+        try {
+          const sub = targetObj.hostname.match(/^img([0-9]+)/i)[1];
+          const segs = targetObj.pathname.split("/").filter(Boolean); // [images, folder, file]
+          const thumbUrl = `https://t${sub}.pixhost.to/thumbs/${segs[1]}/${segs[2]}${segs[2].includes("?") ? "&" : "?"}_cf=2`;
+          const thumbRes = await fetch(thumbUrl, {
+            headers: {
+              "User-Agent": upstreamHeaders["User-Agent"],
+              "Referer": referer,
+              "Accept": "image/avif,image/webp,image/apng,image/svg+xml,image/*,*/*;q=0.8",
+            },
+          });
+          const thumbCt = (thumbRes.headers.get("content-type") || "").toLowerCase();
+          if (thumbRes.ok && thumbCt.includes("image/jpeg")) {
+            pixhostThumbRes = thumbRes;
+          }
+        } catch {
+          // Thumb fetch failed — fall through to the original URL.
+        }
+      }
+
       // Live playlists are static loops and the origin is slow (measured ~1.7s
       // for the playlist alone) — serve a recently cached copy without touching
       // upstream. This is the biggest time-to-first-frame win.
@@ -3925,16 +3973,10 @@ async function handleApi(request, env, url, ctx) {
         }
       }
 
-      const upstreamHeaders = {
-        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
-        "Referer": referer,
-        ...(rangeHeader ? { "Range": rangeHeader } : {}),
-        "Accept": isMediaStream
-          ? "*/*"
-          : "image/avif,image/webp,image/apng,image/svg+xml,image/*,*/*;q=0.8",
-      };
-
-      let upstreamRes = await fetch(fetchUrl, {
+      // The native pixhost thumb (when the fast path above produced one) IS
+      // the upstream response — no transform and no second fetch needed.
+      let upstreamRes = pixhostThumbRes;
+      if (!upstreamRes) upstreamRes = await fetch(fetchUrl, {
         headers: upstreamHeaders,
         ...resizeCf,
         // Only streams get an explicit `cf` override (never edge-cache media

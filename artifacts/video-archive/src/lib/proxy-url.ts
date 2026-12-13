@@ -363,7 +363,7 @@ const SPRITE_WIDTH = 1920;
  * already requested that URL. Changing this key makes every resized variant a
  * fresh fetch once, instead of waiting for a 12-month cache to age out.
  */
-const MEDIA_TRANSFORM_VERSION = 2;
+const MEDIA_TRANSFORM_VERSION = 3;
 
 /**
  * Sprite sheets version independently of thumbnails. Their transform (width,
