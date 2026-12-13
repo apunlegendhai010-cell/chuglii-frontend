@@ -27,6 +27,15 @@ function errorResponse(error, status = 500) {
   return jsonResponse({ error: typeof error === "string" ? error : error?.message || "Internal error" }, status);
 }
 
+// Set when a /api/media transform attempt is rejected with err=9422 — the
+// account-level Image Transformations monthly quota (5,000 unique/month on
+// the free plan; this catalog's 24k+ unique thumbnails burn it within days).
+// While true this isolate skips the transform attempt entirely, because every
+// failed attempt costs a DOUBLE upstream fetch (transform try → 429 → plain
+// retry). See the detection in the media handler. Self-healing: a paid month
+// never trips it, and a fresh isolate retries once before disabling again.
+let MEDIA_RESIZE_QUOTA_DEAD = false;
+
 // ─── Origin site resolution (chaturbate vs stripchat) ───────────────────────
 // `linked_recordings` has no `site` column, and `instance_id` identifies the
 // recorder node ("node-1".."node-N") — NOT the cam site. Deriving the site
@@ -3828,6 +3837,7 @@ async function handleApi(request, env, url, ctx) {
       // dashboard).
       const wantResize =
         env.MEDIA_RESIZE !== "0" &&
+        !MEDIA_RESIZE_QUOTA_DEAD &&
         !isMediaStream &&
         !isAesCoverHost &&
         !isAnimatedMedia &&
@@ -3944,6 +3954,18 @@ async function handleApi(request, env, url, ctx) {
       // Image Resizing unavailable / over quota / undecodable source: fall back
       // to the untouched original rather than failing the thumbnail.
       if (wantResize && !upstreamRes.ok) {
+        // A Cf-Resized error header means the RESIZER failed, not the origin.
+        // err=9422 is the account-level monthly quota: every remaining
+        // transform this month fails the same way, and without this guard each
+        // cold miss pays TWO upstream fetches. Flip the isolate-level flag so
+        // later requests skip straight to the plain fetch.
+        const resizedHeader = (upstreamRes.headers.get("cf-resized") || "").toLowerCase();
+        if (
+          resizedHeader.includes("err=9422") ||
+          (upstreamRes.status === 429 && resizedHeader.includes("err="))
+        ) {
+          MEDIA_RESIZE_QUOTA_DEAD = true;
+        }
         upstreamRes = await fetch(fetchUrl, { headers: upstreamHeaders });
       }
 
