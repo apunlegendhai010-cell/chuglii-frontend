@@ -16,6 +16,12 @@
 -- the worker's display cap of 2 continues to apply on top. Applies to both
 -- get_recommended_recordings (029) and get_related_recordings (028).
 -- No signature changes; purely a window function + WHERE inside each body.
+--
+-- Tuning (same day, applied over the first version of this migration):
+--   pool cap 6 -> 4 and same-performer weight 2.4 -> 1.8 after live
+--   measurement: the rail already read well at cap 6, but a lower cap and
+--   weight give non-same-performer candidates more headroom while the
+--   performer's own two best matches still lead the rail (display cap 2).
 -- ───────────────────────────────────────────────────────────────────────────
 
 DROP FUNCTION IF EXISTS public.get_recommended_recordings(integer, text[], text);
@@ -101,7 +107,7 @@ AS $$
         + 0.55 * public.rec_quality(p.filesize, p.duration, p.sprite_url)
         -- ── per-video additions (only when p_id IS NOT NULL) ──
         + CASE WHEN s.cur_id IS NOT NULL AND p.username IS NOT DISTINCT FROM cu.cur_username
-               THEN 2.4 ELSE 0 END
+               THEN 1.8 ELSE 0 END
         + CASE WHEN s.cur_id IS NOT NULL AND cu.cur_gender IS NOT NULL AND p.gender IS NOT DISTINCT FROM cu.cur_gender
                THEN 0.6 ELSE 0 END
         + CASE WHEN s.cur_id IS NOT NULL
@@ -145,7 +151,7 @@ AS $$
     s.sprite_vtt_url, s.instance_id, s.created_at, s.updated_at,
     s.computed_score AS score
   FROM ranked AS s
-  WHERE s.performer_rank <= 6
+  WHERE s.performer_rank <= 4
   ORDER BY s.computed_score DESC, s."timestamp" DESC NULLS LAST, s.id DESC
   LIMIT (SELECT limit_n * 3 FROM settings);
 $$;
@@ -264,7 +270,7 @@ AS $$
           FROM unnest(p.tags_norm) AS shared(tag)
           JOIN tag_idf AS ti ON ti.tag = shared.tag
         ), 0.0) * 0.9
-        + CASE WHEN cur.username IS NOT NULL AND p.username = cur.username THEN 2.4 ELSE 0 END
+        + CASE WHEN cur.username IS NOT NULL AND p.username = cur.username THEN 1.8 ELSE 0 END
         + CASE WHEN cur.gender IS NOT NULL AND p.gender = cur.gender THEN 0.6 ELSE 0 END
         + CASE WHEN cur.duration > 0 AND p.duration > 0
                THEN 0.8 * (1.0 - least(
@@ -301,7 +307,7 @@ AS $$
     s.sprite_vtt_url, s.instance_id, s.created_at, s.updated_at,
     s.computed_score AS score
   FROM ranked AS s
-  WHERE s.performer_rank <= 6
+  WHERE s.performer_rank <= 4
   ORDER BY s.computed_score DESC, s."timestamp" DESC NULLS LAST, s.id DESC
   LIMIT (SELECT limit_n * 3 FROM settings);
 $$;
