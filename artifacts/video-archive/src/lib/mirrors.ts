@@ -135,11 +135,23 @@ export function buildSpriteFallbacks(recording: {
   sprite_url?: string | null;
   sprite_mirrors?: Record<string, string> | null;
 }): string[] {
-  return preferNonCatboxFirst(buildUrlFallbacks({
+  const urls = preferNonCatboxFirst(buildUrlFallbacks({
     primaryUrl: recording.sprite_url,
     mirrors: recording.sprite_mirrors,
     preferAnimated: false,
   }));
+  // The sprite-shrink job re-hosts each sheet at ~1600px (identical 4x4 grid
+  // and framing, ~2.5x fewer bytes) and stores it here. Fleet metadata writers
+  // can revert sprite_url to the DVR's 2560px original, so when the small
+  // variant exists it always loads first — it is strictly better and
+  // frame-identical.
+  const small = recording.sprite_mirrors?.SpriteSmall;
+  if (small && isValidUrl(small)) {
+    const i = urls.indexOf(small);
+    if (i > 0) urls.splice(i, 1);
+    if (i !== 0) urls.unshift(small);
+  }
+  return urls;
 }
 
 /**
