@@ -3924,10 +3924,19 @@ async function handleApi(request, env, url, ctx) {
       // resolution or the frame grid garbles. Any unexpected answer (404, a
       // non-JPEG such as pixhost's missing-image placeholder PNG, HTML error
       // page) falls through to the original URL below.
+      // Thumb intent must NOT be gated on MEDIA_RESIZE_QUOTA_DEAD: that flag
+      // flips on in every isolate that serves one cf.image miss (the quota is
+      // exhausted), and the native pixhost thumb costs no transformation
+      // quota at all — it must keep working when cf.image is dead.
+      const thumbIntent =
+        env.MEDIA_RESIZE !== "0" &&
+        !isMediaStream &&
+        !isAesCoverHost &&
+        !isAnimatedMedia &&
+        (resizeW > 0 || Boolean(resizeFmt));
       let pixhostThumbRes = null;
       if (
-        wantResize &&
-        !isMediaStream &&
+        thumbIntent &&
         /^img[0-9]+\.pixhost\.to$/i.test(targetObj.hostname) &&
         /-thumb\.[^.]+$/i.test(targetObj.pathname)
       ) {
