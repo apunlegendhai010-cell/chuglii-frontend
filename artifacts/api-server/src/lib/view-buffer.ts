@@ -36,6 +36,22 @@ const CHANGED_SET = `${VIEWS_PREFIX}changed:v1`;
 const AUTO_FLUSH_THRESHOLD = 10;
 const FLUSH_CAP_PER_RUN = 500;
 
+// Sliding TTL for view-buffer anchors. The base key is a pure optimization
+// (saves one PG read on the next play) and is always re-derived from PG via
+// SETNX when it is missing, and the flush re-anchors from a fresh PG read —
+// so expiring it can never lose an increment. Without a TTL one key per
+// viewed recording accumulated forever (up to ~24k dead keys at the current
+// catalog size).
+const ANCHOR_TTL_SECONDS = 7 * 24 * 60 * 60;
+
+function touchAnchorTtl(redis: RedisClient, baseKey: string): void {
+  try {
+    void Promise.resolve(redis.expire(baseKey, ANCHOR_TTL_SECONDS)).catch(() => {});
+  } catch {
+    // TTL refresh is best-effort; the anchor logic works without it.
+  }
+}
+
 type RedisClient = ReturnType<typeof getFeatureRedis> & Record<string, any>;
 
 function client(): RedisClient | null {
@@ -142,6 +158,7 @@ export async function recordView(recordingId: string): Promise<number | null> {
       const wonAnchor = await redis.setnx(baseKey, String(pgBase));
       if (Number(wonAnchor) === 1) {
         baseRaw = String(pgBase);
+        touchAnchorTtl(redis, baseKey);
       } else {
         // Another request initialized the anchor first; read its canonical
         // value rather than using our potentially older snapshot.
@@ -218,6 +235,7 @@ async function flushId(redis: RedisClient, recordingId: string): Promise<{
   if (base < pg) {
     base = pg;
     await redis.set(baseKey, String(pg));
+    touchAnchorTtl(redis, baseKey);
   }
 
   const target = base + pending;
@@ -232,7 +250,10 @@ async function flushId(redis: RedisClient, recordingId: string): Promise<{
     // Another flusher (or a legacy writer) moved PG between our read and write.
     // Keep the backlog for the next pass and re-anchor to the now-current value.
     const fresh = await readPgViewers(recordingId);
-    if (fresh !== null && Number.isSafeInteger(fresh) && fresh >= 0) await redis.set(baseKey, String(fresh));
+    if (fresh !== null && Number.isSafeInteger(fresh) && fresh >= 0) {
+      await redis.set(baseKey, String(fresh));
+      touchAnchorTtl(redis, baseKey);
+    }
     return { id: recordingId, applied: 0, casMiss: true, deleted: false };
   }
 
@@ -240,6 +261,7 @@ async function flushId(redis: RedisClient, recordingId: string): Promise<{
   // cached responses so they repull the corrected count.
   const newPend = await redis.decrby(pendKey, applied);
   await redis.set(baseKey, String(pg + applied));
+  touchAnchorTtl(redis, baseKey);
   if (Number(newPend) <= 0) {
     await redis.del(pendKey);
     await redis.zrem(CHANGED_SET, recordingId);
