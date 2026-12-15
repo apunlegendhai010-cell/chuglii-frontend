@@ -15,6 +15,9 @@ describe("detectHostLabel", () => {
   it.each([
     ["https://peeplayer.com/e/AbCdEf123", "PeeStream"],
     ["https://peestream.com/v/AbCdEf123", "PeeStream"],
+    ["https://vidara.to/e/9BSb2x6aUGAlC", "Vidara"],
+    ["https://uqload.vc/embed-7nq5iv71pob4.html", "Uqload"],
+    ["https://streamasia.live/e/vid_7c6fyktu", "AsiaStream"],
     ["https://dropload.io/e/abc1234", "Dropload"],
     ["https://dropload.tv/abc1234", "Dropload"],
     ["https://dr0pstream.com/d/abc1234", "Dropload"],

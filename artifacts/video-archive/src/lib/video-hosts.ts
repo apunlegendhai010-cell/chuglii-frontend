@@ -25,6 +25,9 @@ export function detectHostLabel(url: string): string {
     if (hostname.includes("mixdrop")) return "Mixdrop";
     if (hostname.includes("dood")) return "DoodStream";
     if (hostname.includes("peestream") || hostname.includes("peeplayer")) return "PeeStream";
+    if (hostname.includes("vidara")) return "Vidara";
+    if (hostname.includes("uqload")) return "Uqload";
+    if (hostname.includes("asiastream") || hostname.includes("streamasia")) return "AsiaStream";
     if (hostname.includes("lulu")) return "LuluStream";
     if (hostname.includes("upload18")) return "Upload18";
     if (hostname.includes("dropload") || hostname.includes("dr0pstream")) return "Dropload";
