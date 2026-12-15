@@ -119,18 +119,31 @@ begin
   ) into has_legacy;
 
   if has_legacy then
+    -- NOTE: no ON CONFLICT here.  The (user_id, notification_type) primary key
+    -- is only added at the END of this section, and a PK column must be NOT
+    -- NULL while the legacy rows still carry NULL notification_type — so the
+    -- constraint cannot exist yet and `on conflict` fails planning (observed
+    -- live 2026-12-15: "there is no unique or exclusion constraint matching
+    -- the ON CONFLICT specification", the whole transaction rolled back).
+    -- The insert is already dedup-safe without it: the `where
+    -- notification_type is null` filter makes a re-run a no-op, and the
+    -- not-exists guard covers legacy rows coexisting with expanded ones.
     execute $sql$
       insert into public.user_notification_preferences
         (user_id, notification_type, enabled, email_enabled, updated_at)
       select
-        user_id,
+        p.user_id,
         'recording_available',
-        coalesce(new_recordings, true),
+        coalesce(p.new_recordings, true),
         false,
-        coalesce(updated_at, now())
-      from public.user_notification_preferences
-      where notification_type is null
-      on conflict (user_id, notification_type) do nothing
+        coalesce(p.updated_at, now())
+      from public.user_notification_preferences p
+      where p.notification_type is null
+        and not exists (
+          select 1 from public.user_notification_preferences q
+          where q.user_id = p.user_id
+            and q.notification_type = 'recording_available'
+        )
     $sql$;
   end if;
 
