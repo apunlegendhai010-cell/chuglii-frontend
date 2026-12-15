@@ -2,7 +2,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 
 const DEFAULT_SUPABASE_URL = "https://supabase.chuglii.in";
 const DEFAULT_SUPABASE_ANON_KEY =
-  "eyJhbGciOiAiSFMyNTYiLCAidHlwIjogIkpXVCJ9.eyJyb2xlIjogImFub24iLCAiaXNzIjogInN1cGFiYXNlIiwgImlhdCI6IDE3MDAwMDAwMDAsICJleHAiOiAyMDE1MzYwMDAwfQ.NSqjip-vQHwHjATurt4ensfmKBHa4Pt5m_dLP909lV8";
+  "eyJhbGciOiAiSFMyNTYiLCAidHlwIjogIkpXVCJ9.eyJyb2xlIjogImFub24iLCAiaXNzIjogInN1cGFiYXNlIiwgImlhdCI6IDE3MDAwMDAwMDAsICJleHAiOiAyMDE1MzYwMDAwfQ.4g28Tn0HaOrh_NzJF86xZNCccgBnFonpGVRPRiJnK94";
 
 function resolveSupabaseConfig(): { url: string; key: string } {
   let url = (import.meta.env.VITE_SUPABASE_URL as string | undefined)?.trim();

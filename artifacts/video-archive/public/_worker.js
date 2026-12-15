@@ -1992,7 +1992,7 @@ const BOT_REGEX = /bot|crawl|slurp|spider|facebookexternalhit|twitterbot|whatsap
 
 async function handleSitemap(request, env, url) {
   const supabaseUrl = env.SUPABASE_URL || "https://supabase.chuglii.in";
-  const supabaseKey = env.SUPABASE_SERVICE_ROLE_KEY || env.SUPABASE_ANON_KEY || "eyJhbGciOiAiSFMyNTYiLCAidHlwIjogIkpXVCJ9.eyJyb2xlIjogImFub24iLCAiaXNzIjogInN1cGFiYXNlIiwgImlhdCI6IDE3MDAwMDAwMDAsICJleHAiOiAyMDE1MzYwMDAwfQ.NSqjip-vQHwHjATurt4ensfmKBHa4Pt5m_dLP909lV8";
+  const supabaseKey = env.SUPABASE_SERVICE_ROLE_KEY || env.SUPABASE_ANON_KEY || "eyJhbGciOiAiSFMyNTYiLCAidHlwIjogIkpXVCJ9.eyJyb2xlIjogImFub24iLCAiaXNzIjogInN1cGFiYXNlIiwgImlhdCI6IDE3MDAwMDAwMDAsICJleHAiOiAyMDE1MzYwMDAwfQ.4g28Tn0HaOrh_NzJF86xZNCccgBnFonpGVRPRiJnK94";
 
   if (url.pathname === "/sitemap.xml") {
     const sitemapIndex = `<?xml version="1.0" encoding="UTF-8"?>
@@ -2289,7 +2289,7 @@ async function handleSitemap(request, env, url) {
 
 async function handleSocialEmbed(request, env, url) {
   const supabaseUrl = env.SUPABASE_URL || "https://supabase.chuglii.in";
-  const supabaseKey = env.SUPABASE_SERVICE_ROLE_KEY || env.SUPABASE_ANON_KEY || "eyJhbGciOiAiSFMyNTYiLCAidHlwIjogIkpXVCJ9.eyJyb2xlIjogImFub24iLCAiaXNzIjogInN1cGFiYXNlIiwgImlhdCI6IDE3MDAwMDAwMDAsICJleHAiOiAyMDE1MzYwMDAwfQ.NSqjip-vQHwHjATurt4ensfmKBHa4Pt5m_dLP909lV8";
+  const supabaseKey = env.SUPABASE_SERVICE_ROLE_KEY || env.SUPABASE_ANON_KEY || "eyJhbGciOiAiSFMyNTYiLCAidHlwIjogIkpXVCJ9.eyJyb2xlIjogImFub24iLCAiaXNzIjogInN1cGFiYXNlIiwgImlhdCI6IDE3MDAwMDAwMDAsICJleHAiOiAyMDE1MzYwMDAwfQ.4g28Tn0HaOrh_NzJF86xZNCccgBnFonpGVRPRiJnK94";
 
   // Match /leak/video/:id or /leak/:id
   const match = url.pathname.match(/\/leak\/(?:video\/)?([a-f0-9-]+)/i);
@@ -3593,7 +3593,7 @@ async function recordRecordingView(supabaseUrl, postgrestHeaders, id) {
 
 async function handleApi(request, env, url, ctx) {
   const supabaseUrl = env.SUPABASE_URL || "https://supabase.chuglii.in";
-  const supabaseKey = env.SUPABASE_SERVICE_ROLE_KEY || env.SUPABASE_ANON_KEY || "eyJhbGciOiAiSFMyNTYiLCAidHlwIjogIkpXVCJ9.eyJyb2xlIjogImFub24iLCAiaXNzIjogInN1cGFiYXNlIiwgImlhdCI6IDE3MDAwMDAwMDAsICJleHAiOiAyMDE1MzYwMDAwfQ.NSqjip-vQHwHjATurt4ensfmKBHa4Pt5m_dLP909lV8";
+  const supabaseKey = env.SUPABASE_SERVICE_ROLE_KEY || env.SUPABASE_ANON_KEY || "eyJhbGciOiAiSFMyNTYiLCAidHlwIjogIkpXVCJ9.eyJyb2xlIjogImFub24iLCAiaXNzIjogInN1cGFiYXNlIiwgImlhdCI6IDE3MDAwMDAwMDAsICJleHAiOiAyMDE1MzYwMDAwfQ.4g28Tn0HaOrh_NzJF86xZNCccgBnFonpGVRPRiJnK94";
 
   const path = url.pathname.replace(/\/+$/, "");
 
