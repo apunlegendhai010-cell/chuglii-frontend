@@ -10,7 +10,8 @@
     "start": "node ./render-start.mjs",
     "typecheck:libs": "tsc --build",
     "typecheck": "pnpm run typecheck:libs && pnpm -r --filter \"./artifacts/**\" --filter \"./scripts\" --if-present run typecheck",
-    "test": "pnpm --filter @workspace/api-server --filter @workspace/video-archive run test"
+    "test": "pnpm --filter @workspace/api-server --filter @workspace/video-archive run test",
+    "deploy": "bash scripts/deploy-pages.sh"
   },
   "private": true,
   "pnpm": {
