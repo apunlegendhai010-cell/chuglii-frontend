@@ -13,6 +13,8 @@ import {
 
 describe("detectHostLabel", () => {
   it.each([
+    ["https://peeplayer.com/e/AbCdEf123", "PeeStream"],
+    ["https://peestream.com/v/AbCdEf123", "PeeStream"],
     ["https://dropload.io/e/abc1234", "Dropload"],
     ["https://dropload.tv/abc1234", "Dropload"],
     ["https://dr0pstream.com/d/abc1234", "Dropload"],
@@ -89,6 +91,7 @@ describe("normalizeVikingFileUrl", () => {
 describe("isEmbedUrl", () => {
   it("recognizes dropload as embed-friendly and anonmp4 as link-only due to cross-site session auth", () => {
     expect(isEmbedUrl("https://dropload.io/e/12345678")).toBe(true);
+    expect(isEmbedUrl("https://peeplayer.com/e/AbCdEf123")).toBe(true);
     expect(isEmbedUrl("https://anonmp4.com/embed/12345678")).toBe(false);
     expect(isEmbedUrl("https://dr0pstream.com/e/12345678")).toBe(true);
   });
