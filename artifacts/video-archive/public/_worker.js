@@ -5091,6 +5091,10 @@ async function resolveHotScopesEmbed(targetUrl, searchParams) {
     }
   }
 
+  if (nestedUrl && !AVS_DEAD_GATE_RE.test(nestedUrl)) {
+    return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeHtml(title)}</title><style>html,body,iframe{margin:0;padding:0;width:100%;height:100%;border:0;background:#000;overflow:hidden}</style></head><body><iframe src="${escapeHtml(nestedUrl)}" allowfullscreen allow="autoplay; fullscreen; picture-in-picture" referrerpolicy="no-referrer"></iframe></body></html>`;
+  }
+
   return renderUnavailablePlayer(title, finalPoster, detailUrl || nestedUrl);
 }
 
