@@ -12,6 +12,7 @@ import { resolveApiPath } from "@/lib/api-base";
 import { proxyImageUrl, proxyUrl } from "@/lib/proxy-url";
 import { usePageSeo } from "@/lib/seo";
 import { copyText } from "@/lib/clipboard";
+import { rankRelatedVideos } from "@/lib/recommendations";
 import {
   ArrowLeft,
   Clock,
@@ -37,7 +38,7 @@ export default function Tanhua911Watch() {
   const { data: video, isLoading, error } = useTanhua911VideoById(id);
   const { data: relatedPool } = useTanhua911Videos({
     category: video?.categories?.[0] || undefined,
-    limit: 12,
+    limit: 48,
     sort: "newest",
   });
 
@@ -127,10 +128,10 @@ export default function Tanhua911Watch() {
     return list;
   }, [video, retryNonce]);
 
-  const related = useMemo(() => {
-    if (!relatedPool?.items || !video) return [];
-    return relatedPool.items.filter((v) => v.id !== video.id).slice(0, 8);
-  }, [relatedPool, video]);
+  const related = useMemo(
+    () => rankRelatedVideos(video, relatedPool?.items || [], 8),
+    [relatedPool, video],
+  );
 
   const handleShare = async () => {
     const ok = await copyText(window.location.href);

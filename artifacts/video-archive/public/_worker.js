@@ -5340,16 +5340,17 @@ async function resolveHotScopesEmbed(targetUrl, searchParams) {
       "taobao-cdn.com", "supjav.com", "supremejav.com", "clicknplay.to",
       "sheeshfans.com", "influencersgonewild.com",
       "influencersgonewild.net", "mmsvibex.fit", "voyeur-house.org",
-      "spicymms.com", "indianbfclips.com", "desibp.cam", "mydesi.sbs", "mydesi.rest", "mastiraja.tv", "viralmms.net", "samusar.com",
+      "spicymms.com", "indianbfclips.com", "desibp.cam", "mydesi.sbs", "mydesi.rest", "mastiraja.tv", "mastiraja.io", "viralmms.net", "samusar.com",
+      "desi49.vip", "desi49.buzz", "masahub.cc", "aamchor.com", "xxxviral.org", "lulu.st", "streamhls.to",
       "reallifecam.to", "reallifecams.net", "hotscopes.net", "nowplay.to",
       // onlyfans sources added 2026-11-27 (referer-locked / public mp4)
       "content.zavastream.com", "media.uncut-x.com",
       "lulustream.com", "vidara.so", "vidara.to", "whitetrafsa.com",
       "tiktokcdn.com", "838238.xyz", "xianshipian.com", "aomcyou.site",
-      "apianmeng.com", "atukjhesk.com",
-      // studios category (madouer Phase A; dasj91/madouhd hosts pre-added for
-      // Phase B/C): all verified 200 + CORS * with no Referer.
-      "cdn2020.com", "97img.com", "thm3u8.co", "sxtmo.com", "micgqv.cn", "mkimfs.cn", "ucjosl.cn",
+      "apianmeng.com", "atukjhesk.com", "krevonix.com",
+      // studios category (madouer Phase A; dasj91/madouhd hosts):
+      // all verified 200 + CORS * with no Referer.
+      "cdn2020.com", "97img.com", "thm3u8.co", "thm3u8.vip", "sxtmo.com", "oshaeo.com", "hkyy0833.com", "micgqv.cn", "mkimfs.cn", "ucjosl.cn",
       // madouhd (Phase C): playlists live on sxtmo but segments rotate across
       // CloudFront distributions (e.g. d194uwh9agusk5.cloudfront.net).
       "cloudfront.net",
@@ -5447,6 +5448,10 @@ async function resolveHotScopesEmbed(targetUrl, searchParams) {
       let referer = "https://supjav.com/";
       if (targetObj.hostname.includes("influencersgonewild")) {
         referer = "https://influencersgonewild.com/";
+      } else if (targetObj.hostname.includes("zavastream")) {
+        referer = "https://borntobefuck.com/";
+      } else if (targetObj.hostname.includes("desi49") || targetObj.hostname.includes("masahub") || targetObj.hostname.includes("aamchor") || targetObj.hostname.includes("mastiraja") || targetObj.hostname.includes("xxxviral")) {
+        referer = "https://desi49.buzz/";
       } else if (targetObj.hostname.includes("sheeshfans")) {
         referer = "https://sheeshfans.com/";
       } else if (targetObj.hostname.includes("spicymms")) {
@@ -5459,7 +5464,7 @@ async function resolveHotScopesEmbed(targetUrl, searchParams) {
         referer = "https://www.samusar.com/";
       } else if (targetObj.hostname.includes("nowplay")) {
         referer = "https://nowplay.to/";
-      } else if (targetObj.hostname.includes("xianshipian") || targetObj.hostname.includes("aomcyou") || targetObj.hostname.includes("apianmeng") || targetObj.hostname.includes("atukjhesk") || targetObj.hostname.includes("cdn2020") || targetObj.hostname.includes("97img") || targetObj.hostname.includes("thm3u8") || targetObj.hostname.includes("sxtmo") || targetObj.hostname.includes("micgqv") || targetObj.hostname.includes("mkimfs") || targetObj.hostname.includes("ucjosl") || targetObj.hostname.includes("cloudfront")) {
+      } else if (targetObj.hostname.includes("xianshipian") || targetObj.hostname.includes("aomcyou") || targetObj.hostname.includes("apianmeng") || targetObj.hostname.includes("atukjhesk") || targetObj.hostname.includes("krevonix") || targetObj.hostname.includes("cdn2020") || targetObj.hostname.includes("97img") || targetObj.hostname.includes("thm3u8") || targetObj.hostname.includes("sxtmo") || targetObj.hostname.includes("oshaeo") || targetObj.hostname.includes("hkyy0833") || targetObj.hostname.includes("micgqv") || targetObj.hostname.includes("mkimfs") || targetObj.hostname.includes("ucjosl") || targetObj.hostname.includes("cloudfront")) {
         // fangsung CDNs: bbcdn 403s any FOREIGN referer but allows none at all
         // (it also 403s Cloudflare-worker egress even with the site referer,
         // so send no Referer header at all for these hosts). The apianmeng
