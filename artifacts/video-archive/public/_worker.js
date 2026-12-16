@@ -4907,14 +4907,14 @@ async function resolveGounlimitedStream(nestedUrl, referer) {
   }
 }
 
-const AVS_CHAIN_HOST_RE = /(^|\.)(hotscopes\.(io|net|com|org)|reallifecam\.to|reallifecams\.net|voyeur-house\.org|clicknplay\.to|vidello\.net|nowplay\.to)$/i;
+const AVS_CHAIN_HOST_RE = /(^|\.)(hotscopes\.(io|net|com|org)|reallifecam\.to|reallifecams\.net|voyeur-house\.org|clicknplay\.to|vtube\.to|vidello\.net|nowplay\.to)$/i;
 const AVS_DIRECT_HOST_RE = /(^|\.)clicknplay\.to$/i;
 
 // Stampede guard: many users hitting the same cold segment in the same colo
 // share one origin fetch per isolate instead of fanning out N identical
 // upstream requests. Entries self-expire; bounded map size.
 const streamInflight = new Map();
-const AVS_DEAD_GATE_RE = /(gounlimited\.to|parklogic\.com|headlinelogic\.com|click-v4\.com|junimedclk\.com|plarclck\.com|adorarama\.com)/i;
+const AVS_DEAD_GATE_RE = /(rlct\.php|gounlimited\.to|parklogic\.com|headlinelogic\.com|click-v4\.com|junimedclk\.com|plarclck\.com|adorarama\.com)/i;
 
 function extractIframeSources(html, pageUrl) {
   const sources = [];
@@ -4924,6 +4924,7 @@ function extractIframeSources(html, pageUrl) {
     while ((match = re.exec(text || "")) !== null) {
       let abs;
       try { abs = new URL(match[1], pageUrl).toString(); } catch { continue; }
+      if (/rlct\.php|a-ads\.com|doubleclick\.net|googlesyndication/i.test(abs)) continue;
       if (!sources.includes(abs)) sources.push(abs);
     }
   };
@@ -5847,7 +5848,7 @@ async function resolveHotScopesEmbed(targetUrl, searchParams) {
         }
       }
 
-      const destObj = new URL(targetUrl);
+      let destObj = new URL(targetUrl);
 
       // Direct HLS manifests (e.g. Chinese CDN play.m3u8 links): never return
       // the raw playlist as the iframe document — render our custom HLS player
@@ -5953,9 +5954,19 @@ async function resolveHotScopesEmbed(targetUrl, searchParams) {
         });
       }
 
+      // reallifecam.to/rlct.php is an ad-only decoy iframe stored on legacy rows.
+      // Redirect resolution to the detail page so we extract the real embed/stream.
+      if (/\/rlct\.php(?:[?#]|$)/i.test(targetUrl)) {
+        const detailFallback = url.searchParams.get("detail") || "";
+        if (/^https?:\/\//i.test(detailFallback) && !/\/rlct\.php/i.test(detailFallback)) {
+          targetUrl = detailFallback;
+          destObj = new URL(targetUrl);
+        }
+      }
+
       // HotScopes / AVS-family embeds wrap a dead Gounlimited ad gate. Resolve
       // it server-side so the browser never loads the broken router script.
-      if (HOT_SCOPES_HOST_RE.test(destObj.hostname)) {
+      if (HOT_SCOPES_HOST_RE.test(destObj.hostname) || /(^|\.)reallifecam\.to$/i.test(destObj.hostname)) {
         try {
           const safeHtml = await resolveHotScopesEmbed(targetUrl, url.searchParams);
           return new Response(safeHtml, {
